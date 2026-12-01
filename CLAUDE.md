@@ -100,6 +100,7 @@ docker compose exec backend alembic revision --autogenerate --rev-id 000N -m "wh
 docker compose exec backend alembic upgrade head            # apply migrations (also runs on backend start)
 
 cd frontend && npm run lint && npm run typecheck            # frontend lint + type check
+cd frontend && npm test                                     # frontend tests (Vitest + React Testing Library, jsdom)
 cd frontend && npm run dev                                  # frontend outside Docker
 
 # Production (Phase 7D, docs/deploy.md): prod images + migrate job, no bind mounts, HTTPS cookies

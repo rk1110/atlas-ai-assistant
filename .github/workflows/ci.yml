@@ -75,6 +75,8 @@ jobs:
       # next typegen writes the PageProps/LayoutProps route types into .next/, which a fresh
       # checkout does not have (locally, next dev creates them).
       - run: npm run typecheck
+      # Component and unit tests (Vitest + React Testing Library in jsdom; no browser, no backend).
+      - run: npm test
       # Phase 7D: the production build catches what dev mode forgives (prerendering errors,
       # server/client boundary mistakes). Same command the prod image runs.
       - run: npm run build
