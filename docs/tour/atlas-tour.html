@@ -745,8 +745,8 @@ mark.x { background: var(--bad-soft); color: var(--bad); border-radius: 3px; pad
   {"file": "backend/evals/judge.py", "line": 81, "text": "def score("},
   {"file": "backend/evals/run.py", "line": 309, "text": "results: dict[str, dict[str, Any]] = {}"},
   {"file": "backend/evals/golden_set.yaml", "line": 283, "text": "id: acme-followup-vacation-carryover"},
-  {"file": ".github/workflows/ci.yml", "line": 93, "text": "retrieval-evals:"},
-  {"file": ".github/workflows/ci.yml", "line": 133, "text": "--min-hit-rate 0.93 --min-mrr 0.80"},
+  {"file": ".github/workflows/ci.yml", "line": 95, "text": "retrieval-evals:"},
+  {"file": ".github/workflows/ci.yml", "line": 135, "text": "--min-hit-rate 0.93 --min-mrr 0.80"},
   {"file": "backend/core/interfaces/tool.py", "line": 57, "text": "requires_approval: ClassVar[bool] = False"},
   {"file": "backend/tools/tickets.py", "line": 33, "text": "requires_approval = True"},
   {"file": "backend/agents/graph.py", "line": 48, "text": "def after_assistant("},
@@ -4334,7 +4334,7 @@ A full-time position at Acme Corp is 8 hours a day, …
 
     { k: "Deep dive 5 of 5 · CI", track: "D", render: () => `
       <h2>The retrieval-evals job</h2>
-      ${annotated("code-ci", ".github/workflows/ci.yml", "retrieval-evals, line 76", "Why does this job wait for the backend job?", [
+      ${annotated("code-ci", ".github/workflows/ci.yml", "retrieval-evals, line 95", "Why does this job wait for the backend job?", [
         [3, 3, "Only after the unit tests pass: no point measuring a broken build."],
         [4, 13, "A throwaway Postgres with pgvector, same image as docker-compose.yml, dummy password."],
         [18, 23, "Exact versions of every action and of uv, like every dependency."],
