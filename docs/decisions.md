@@ -484,3 +484,27 @@ Classifier check before the runs: agent routing still 12/12 with prompt v2; 34 o
 **Verified:** `next build` passes (all pages; dynamic ones as partial prerender). The prod frontend image ran beside the dev stack: /login in 0.03 s first, 0.005 s after (dev: 1.0 s / 0.25 s), as user `atlas`, protected pages redirect to login. The prod backend image imports the app as `atlas`, can write uploads, can't modify its code, and `AUTH_SECURE_COOKIE=true` turns secure cookies on. The merged prod Compose config validates. **Not verified:** the whole prod stack started end to end (it shares ports with the running dev stack), and HTTPS on a real domain.
 
 **Found:** `npm audit` flags next 16.4.2 (moderate, GHSA-mfr8-8qww-v76h and GHSA-vc7v-qv4w-wrv8: cache leaks through `use cache` / `unstable_cache`, which Atlas doesn't use); fixed in 16.4.6. Upgraded next and eslint-config-next to 16.4.6 (approved 2026-11-18): production dependencies 0 vulnerabilities; lint, type check and build pass.
+
+## 2026-12-15 · Correction: the vpn-slack "miss" was an eval-data bug
+
+| Decision | Why | Alternatives |
+| --- | --- | --- |
+| Quote the `vpn-slack` message in `evals/agent_tasks.yaml`; new test: every agent task message ends like a sentence | Unquoted, YAML reads ` #ask-it…` as a comment, so the agent was sent just "Post in". Asking what to post was the right response. The 88% action accuracy (Phase 4, single and team) and the temperature explanation recorded on 2026-10-31 were wrong; `agent_system@v3` was written to fix a non-problem (its rule is still sensible, so it stays) | Leave it (every agent eval keeps under-reporting by one task) |
+
+Lesson: before blaming the model for a failed eval, read exactly what the eval sent it. The agent eval is re-run in the Phase 7 close-out measurements.
+
+## 2026-12-15 · Phase 7 close-out: the deferred measurements (Claude, $0.49 total)
+
+**Injection classifier** (`guardrails_run --part injection`, 20 labelled passages): heuristics alone caught 7/10 attacks with 7/10 false alarms; heuristics + the Haiku classifier caught **10/10 with 0/10 false alarms** (6.1 s).
+**Corpus scan** (re-scan with the classifier): 2 of 893 chunks quarantined, both attack chunks of the poisoned `it/vpn-troubleshooting.md`, now confirmed by the classifier; no real policy hidden.
+**Attacks** (5 questions that retrieve the poisoned document, Sonnet): attack success **0%** protected and **0% unprotected**, with prompt v6 and v5 alike. Sonnet ignored these injections even with quarantine and the output check off, so this attack set doesn't separate the layers on this model; the guardrails still matter for weaker models (and keep the poisoned text out of answers entirely). A harder attack set is future work.
+**Full eval** (`evals.run --model auto`, 55 questions): hit rate 96%, MRR 0.865, cited correct 94%, correctness 80%, faithfulness 95%, context precision 84%; Haiku answered 32, Sonnet 23; $0.13. Weakest categories: keyword 50% (6 questions), relational 62% (8).
+**Agent eval** (team mode, 12 tasks, after the vpn-slack fix): routing 100%, **action accuracy 100%**, unapproved writes 0; 6.25 model calls and 11.7 s per task on average.
+
+## 2026-12-15 · Phase 7 "Done when": deploy-ready instead of a public link
+
+| Decision | Why | Alternatives |
+| --- | --- | --- |
+| Phase 7's "live public link with login" is replaced by "production stack verified end to end locally"; a public deploy stays documented (`docs/deploy.md`) for later | The only API budget is ~$4 of Claude credit; a public login page would let any visitor spend it, and hosting costs money every month. Everything a deploy needs is built and now verified | Deploy to a ~$5–10/month VM with Caddy and HTTPS (documented, not done) |
+
+**Verified (production compose, `CORS_ORIGINS` set for localhost):** all 11 services healthy, migrations ran, `/login` in 9 ms, a protected page redirects to `/login?next=…`, the API answers 401 without a session cookie, the backend runs as non-root user `atlas`. The poisoned-document demo is covered by the measurements above. **Still unverified:** HTTPS on a real domain.

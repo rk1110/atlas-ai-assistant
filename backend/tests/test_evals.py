@@ -42,6 +42,20 @@ def test_agent_tasks_load_and_matching_is_a_case_insensitive_subset():
     assert not _matches(proposal, ExpectedAction(tool="post_slack_message"))
 
 
+def test_agent_task_messages_are_complete_sentences():
+    """An unquoted " #channel" in YAML starts a comment and silently cuts the message short.
+
+    That happened once: vpn-slack was sent to the agent as just "Post in", and the agent was
+    blamed for asking what to post. Every task message is a full sentence, so check the ending.
+    """
+    from evals.agent_run import load_tasks
+
+    for task in load_tasks():
+        assert task.message.rstrip().endswith((".", "?", "!")), f"{task.id}: {task.message!r}"
+    vpn = next(t for t in load_tasks() if t.id == "vpn-slack")
+    assert "#ask-it" in vpn.message
+
+
 def test_exclude_tag_leaves_those_questions_out():
     golden = load_golden_set()
     rest = golden.filtered(exclude_tag="multimodal")
