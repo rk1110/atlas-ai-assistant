@@ -84,6 +84,8 @@ docker compose exec backend python -m evals.run --budget 0.50   # stop once this
 docker compose exec backend python -m evals.run --tag multimodal   # scanned PDF + chart questions (Phase 6)
 docker compose exec backend python -m evals.voice_run   # speech-to-text word error rate (--model small, --no-prompt)
 docker compose exec backend python -m evals.cache_run      # semantic cache threshold: hit rate vs wrong answers (free, local embeddings)
+docker compose exec backend python -m evals.ticket_run --model mlx-lora   # fine-tune vs prompting (start mlx_lm.server first: docs/finetune.md)
+uvx --from mlx-lm==0.32.2 mlx_lm.lora --config config/finetune.yaml       # train the ticket LoRA on your Mac (after scripts.make_ticket_dataset)
 docker compose exec backend python -m evals.guardrails_run   # injection, quarantine, attacks, PII, permissions (--part permissions)
 docker compose exec -e HF_HUB_OFFLINE=0 backend python -m evals.voice_run   # first time: also downloads Whisper
 docker compose exec backend python -m evals.agent_run       # agent evals: routing, actions, approval gate
@@ -127,6 +129,6 @@ cd frontend && npm run build                                # production build c
 | 5 | Multi-agent + MCP (4-agent team, Jira/Slack MCP, own MCP server, agent graph UI) | Built (2026-10-31; team 88% = single 88% at 2.5x calls; Jira/Slack via MCP; Atlas MCP server over stdio); Claude Desktop check, quiz + exercises pending |
 | 6 | Multimodal + voice | Built (2026-11-08; image questions via Gemma 4, scanned PDFs + charts in the KB: multimodal evals hit 100% / correct 90%; voice: local Whisper base, WER 3.8%, browser read-aloud); walkthrough written; quiz + exercises pending |
 | 7 | Production-ready (guardrails, caching, routing, auth, cost dashboard, deploy) | Built A–D; closed out 2026-12-15: deferred measurements done (classifier 10/10 attacks, 0 false alarms; agent actions 100% after the vpn-slack eval fix), prod stack verified end to end locally (public deploy replaced by deploy-ready, see decisions.md); walkthrough written; quiz + exercises pending |
-| 8 | Fine-tune + launch (Ollama, LoRA, demo video, README) | Not started |
+| 8 | Fine-tune + launch (Ollama, LoRA, demo video, README) | Built 2026-12-15: LoRA fine-tune of Llama 3.2 1B with MLX (ticket routing 15–25% prompted → 88% fine-tuned; Haiku 98%), docs/finetune.md; README, blog draft (docs/blog-post.md), demo script (docs/demo-video.md); walkthrough written. Local Ollama mode deferred (my choice). Pending on my side: record the video, publish, quiz + exercises |
 
 A phase is "Done" only when its "Done when" criteria in `docs/PLAN.md` are met, the walkthrough doc exists, and I've completed the quiz and my exercises.

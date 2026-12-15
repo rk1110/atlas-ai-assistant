@@ -520,3 +520,12 @@ Lesson: before blaming the model for a failed eval, read exactly what the eval s
 | Local Ollama mode (B1) deferred at the user's request | The MLX servers show the same "local model through the gateway" idea; `llama-local` stays in the catalog for later | Install Ollama now |
 
 **Measured** (40 held-out requests): base 1B 15% zero-shot / 25% few-shot (most replies not a bare label); **LoRA 88%**, 0 invalid, 78 ms; Haiku 98% at 668 ms and $0.0007. Details and reasoning: `docs/finetune.md`.
+
+## 2026-12-15 · Launch material
+
+| Decision | Why | Alternatives |
+| --- | --- | --- |
+| README updated with Phase 7–8 results; "Roadmap" became "Deployment" and "Not included" | The roadmap items are built; stating what isn't included (public deploy, Ollama mode, real Jira/Slack) is more honest than leaving them implied | Keep a roadmap section |
+| Blog post (`docs/blog-post.md`) and demo video script (`docs/demo-video.md`) written as drafts for me to finish | Publishing and recording are mine to do; every number in them is measured | Record and publish nothing |
+
+**Project status:** all code from PLAN.md is built (Ollama mode deferred). What remains is mine: record the video, publish, and the quizzes and exercises for Phases 2–8.

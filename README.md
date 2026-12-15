@@ -30,6 +30,11 @@ Neo4j · Redis · MCP · Langfuse · Docker Compose
 - **Guardrails and access control.** Prompt-injection quarantine at ingestion, PII masking before
   anything is stored or sent, an output check for unexpected links, session login, per-user chats and
   memory, permission-aware retrieval, and Redis rate limits.
+- **Cost control.** A ledger of every model call, daily and per-run budget caps, a semantic cache,
+  and Auto routing that sends simple questions to a cheaper model (answer cost −61% at the same
+  correctness), all on a cost dashboard.
+- **Fine-tuning vs prompting.** A LoRA fine-tune of a 1B model, trained on a laptop with MLX in five
+  minutes, compared with prompting on held-out ticket-routing requests ([write-up](docs/finetune.md)).
 - **Evals and observability from day one.** Every feature has an eval, every model call is traced in
   Langfuse, and CI fails the build if retrieval quality drops below a gate.
 - **Model-agnostic.** All LLM calls go through a LiteLLM gateway, so Claude, Ollama Cloud models or local
@@ -58,11 +63,15 @@ answers and sources.
 | Answer faithfulness (LLM judge) | 88% → **94%** |
 | Follow-up question correctness (query rewriting) | 42% → **83%** |
 | Agent routing accuracy | **100%** |
+| Agent actions (right tool and arguments, 4-agent team) | **100%** |
 | Write actions taken without approval | **0** |
 | Scanned PDF + chart questions: right source found | **100%** |
 | Speech-to-text word error rate (local Whisper) | **3.8%** |
 | Permission leaks (5 questions × 3 users with different roles) | **0** |
-| Backend tests | 181 |
+| Prompt-injection detection (heuristics → + LLM classifier) | 7/10 caught, 7 false alarms → **10/10, 0** |
+| Answer cost with Auto routing vs always Sonnet | **−61%** (correctness 83% vs 82%) |
+| Ticket routing: 1B model prompted → LoRA fine-tuned (Haiku: 98%) | 15% → **88%** |
+| Backend tests | 207 |
 
 The reasoning behind each choice, and what was tried and rejected, is in the
 [decision log](docs/decisions.md).
@@ -131,6 +140,8 @@ docker compose exec backend python -m evals.run --retrieval-only   # retrieval e
 docker compose exec backend python -m evals.run               # full evals with an LLM judge
 docker compose exec backend python -m evals.agent_run         # routing, actions, approval gate
 docker compose exec backend python -m evals.guardrails_run    # injection, PII, permissions
+docker compose exec backend python -m evals.cache_run         # semantic cache threshold (free)
+docker compose exec backend python -m evals.ticket_run --model mlx-lora   # fine-tune experiment
 ```
 
 ## Data
@@ -148,11 +159,17 @@ data/       knowledge-base documents    infra/     database init scripts
 docs/       plan, phase walkthroughs, decision log, MCP setup
 ```
 
-## Roadmap
+## Deployment
 
-- Semantic cache, routing between cheap and strong models, and a cost dashboard
-- Deployment configuration
-- Fully local mode with Ollama, and a LoRA fine-tuned model
+`docker-compose.prod.yml` builds production images (standalone Next.js, non-root backend, a migration
+job, HTTPS-only cookies); see [`docs/deploy.md`](docs/deploy.md). The production stack is verified
+locally; there is no public demo, because a public login page would spend a personal API budget.
+
+## Not included
+
+- A public deployment (documented, not running)
+- Fully local chat with Ollama (the `llama-local` model entry is ready; not yet measured)
+- Real Jira and Slack: both are simulated MCP servers, so nothing leaves your machine
 
 ## How it was built
 
