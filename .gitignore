@@ -35,3 +35,6 @@ backend/evals/results/
 
 # --- Atlas: Knowledge Base uploads (Docker uses a volume; this is for local runs) ---
 uploads/
+
+# Phase 8: LoRA adapters (re-create with mlx_lm.lora --config config/finetune.yaml)
+data/finetune/adapters/

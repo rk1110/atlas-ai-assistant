@@ -508,3 +508,15 @@ Lesson: before blaming the model for a failed eval, read exactly what the eval s
 | Phase 7's "live public link with login" is replaced by "production stack verified end to end locally"; a public deploy stays documented (`docs/deploy.md`) for later | The only API budget is ~$4 of Claude credit; a public login page would let any visitor spend it, and hosting costs money every month. Everything a deploy needs is built and now verified | Deploy to a ~$5–10/month VM with Caddy and HTTPS (documented, not done) |
 
 **Verified (production compose, `CORS_ORIGINS` set for localhost):** all 11 services healthy, migrations ran, `/login` in 9 ms, a protected page redirects to `/login?next=…`, the API answers 401 without a session cookie, the backend runs as non-root user `atlas`. The poisoned-document demo is covered by the measurements above. **Still unverified:** HTTPS on a real domain.
+
+## 2026-12-15 · Phase 8: local models via MLX, LoRA fine-tune for ticket routing
+
+| Decision | Why | Alternatives |
+| --- | --- | --- |
+| Train with mlx-lm 0.32.2 on the Mac via `uvx` (not a backend dependency) | MLX uses the Apple GPU, which Docker can't reach; `uvx` pins the version without adding an ML training stack to the backend image | PyTorch + PEFT (slow without CUDA), a cloud GPU (money) |
+| Serve with `mlx_lm.server`; catalog entries `mlx-base` / `mlx-lora` via LiteLLM's `hosted_vllm/` (OpenAI-compatible, no key) | Keeps "every LLM call goes through the gateway": the eval, ledger and tracing treat local and Claude models alike | Call MLX from Python directly (bypasses the gateway) |
+| Llama 3.2 1B Instruct 4-bit, LoRA rank 8 on 8 of 16 layers, 150 steps, prompt masked | Fits 16 GB and trains in ~5 min; 0.23% of weights trained, 11 MB adapter | 3B model (slower, closer to Haiku); full fine-tune (needs far more memory) |
+| Synthetic templated data; test set uses disjoint templates plus a tricky slice | No company data allowed; shared templates would measure memorisation | Ask Claude to write the data (costs credit, and a model grading its own style) |
+| Local Ollama mode (B1) deferred at the user's request | The MLX servers show the same "local model through the gateway" idea; `llama-local` stays in the catalog for later | Install Ollama now |
+
+**Measured** (40 held-out requests): base 1B 15% zero-shot / 25% few-shot (most replies not a bare label); **LoRA 88%**, 0 invalid, 78 ms; Haiku 98% at 668 ms and $0.0007. Details and reasoning: `docs/finetune.md`.

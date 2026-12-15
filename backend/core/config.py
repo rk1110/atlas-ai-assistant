@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = None
     ollama_api_key: SecretStr | None = None
     ollama_base_url: str = "http://localhost:11434"
+    # Phase 8: mlx_lm.server on your Mac (OpenAI-compatible), reached from Docker. Base model on
+    # 8080, base + LoRA adapter on 8081; see docs/finetune.md. Unavailable unless they're running.
+    mlx_base_url: str = "http://host.docker.internal:8080/v1"
+    mlx_lora_url: str = "http://host.docker.internal:8081/v1"
 
     # --- Data stores ---
     database_url: str

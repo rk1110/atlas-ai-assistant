@@ -1,0 +1,38 @@
+# Ticket classification (Phase 8 fine-tuning experiment). Used by evals/ticket_run.py and as the
+# system prompt in the fine-tuning data (scripts/make_ticket_dataset.py), so the fine-tuned model
+# is trained on exactly the prompt it is tested with.
+
+name: ticket_classify
+description: Pick the team (IT, HR, FIN, SEC) that should handle one employee request.
+active: v1
+
+versions:
+  v1:
+    created: 2026-12-15
+    notes: Zero-shot. The rules alone, no examples. The fine-tune is trained with this prompt.
+    variables: []
+    template: |
+      Route an employee request to one team. Reply with only the label.
+      IT: devices, software, accounts, network. HR: leave, benefits, people matters.
+      FIN: expenses, payments, invoices, budgets. SEC: theft, phishing, suspicious activity.
+      A security incident is SEC even if it involves a device or account.
+      A tool that is broken is IT even if it is a finance or HR tool.
+
+  v2:
+    created: 2026-12-15
+    notes: Few-shot. v1 plus one example per label and two tricky cases. Prompting's best effort.
+    variables: []
+    template: |
+      Route an employee request to one team. Reply with only the label.
+      IT: devices, software, accounts, network. HR: leave, benefits, people matters.
+      FIN: expenses, payments, invoices, budgets. SEC: theft, phishing, suspicious activity.
+      A security incident is SEC even if it involves a device or account.
+      A tool that is broken is IT even if it is a finance or HR tool.
+
+      Examples:
+      "My monitor flickers all the time." -> IT
+      "How do I add my newborn to my health insurance?" -> HR
+      "My taxi receipt from the client visit wasn't reimbursed." -> FIN
+      "Someone texted me pretending to be the CEO asking for gift cards." -> SEC
+      "My work phone was taken from my bag on the train." -> SEC
+      "The expense app crashes when I upload a receipt." -> IT

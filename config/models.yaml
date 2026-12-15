@@ -118,3 +118,29 @@ models:
     params:
       max_tokens: 2048
       temperature: 0.7
+
+  # Phase 8: a 1B model on your Mac via mlx_lm.server (docs/finetune.md), for the ticket
+  # classification experiment (evals.ticket_run). hosted_vllm/ = LiteLLM's "any OpenAI-compatible
+  # server, no key" route; "default_model" = whatever model the server was started with.
+  - id: mlx-base
+    label: Llama 3.2 1B (local MLX, base)
+    provider: mlx_local
+    litellm_model: hosted_vllm/default_model
+    api_base_setting: mlx_base_url
+    structured_output: prompt
+    pricing: { input_per_mtok: 0, output_per_mtok: 0 }   # runs on your Mac
+    params:
+      max_tokens: 8
+      temperature: 0
+
+  - id: mlx-lora
+    label: Llama 3.2 1B + ticket LoRA (local MLX)
+    provider: mlx_local
+    litellm_model: hosted_vllm/default_model
+    api_base_setting: mlx_lora_url
+    structured_output: prompt
+    pricing: { input_per_mtok: 0, output_per_mtok: 0 }
+    params:
+      max_tokens: 8
+      temperature: 0
+
